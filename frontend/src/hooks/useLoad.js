@@ -1,0 +1,2 @@
+import {useCallback,useEffect,useState} from 'react';
+export function useLoad(loader,deps=[]){const [data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState('');const reload=useCallback(async()=>{setLoading(true);setError('');try{setData(await loader())}catch(e){setError(e.response?.data?.message||e.message||'Could not load data')}finally{setLoading(false)}},deps);useEffect(()=>{reload()},[reload]);return {data,loading,error,reload}}
