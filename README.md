@@ -20,13 +20,13 @@ npm install --prefix frontend
 npm run dev
 ```
 
-Open http://localhost:5173 and sign in with the admin credentials from `.env`. The server listens on port 5000. On first start it creates the one admin account from the environment values. It will not reset an existing password on later starts.
+Open http://localhost:5173 and sign in with the admin credentials from `.env`. The server listens on port 5000. On startup it creates the admin account if missing, or syncs its email and password from the environment values.
 
 For a production client build, run `npm run build`; to run the API, use `npm start`. Serve the generated `frontend/dist` directory from a static host configured to proxy `/api` requests to the server. Set `CLIENT_ORIGIN` to the exact browser origin.
 
 ## Deploy on Render
 
-Deploy this repository as two Render services. First create a **Web Service** for the backend with root directory `backend`, build command `npm install`, start command `npm start`, and health check path `/api/health`. Set `MONGODB_URI`, `JWT_SECRET`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `CLIENT_ORIGIN` in the service's Environment settings. Render supplies `PORT`. Use the same admin email and password already stored in MongoDB, or choose a new email for a new database account; the server does not change an existing account's password on startup.
+Deploy this repository as two Render services. First create a **Web Service** for the backend with root directory `backend`, build command `npm install`, start command `npm start`, and health check path `/api/health`. Set `MONGODB_URI`, `JWT_SECRET`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `CLIENT_ORIGIN` in the service's Environment settings. Render supplies `PORT`. Set the email and password you want to use to log in; on startup the backend syncs those values to the configured admin account in MongoDB.
 
 Next create a **Static Site** for the frontend with root directory `frontend`, build command `npm install && npm run build`, and publish directory `dist`. Set `VITE_API_URL` to `https://<backend-service>.onrender.com/api`. Add a rewrite rule with source `/*`, destination `/index.html`, and action `Rewrite` for React Router paths. After the frontend URL is available, set the backend's `CLIENT_ORIGIN` to that exact URL and redeploy the backend. In MongoDB Atlas, allow connections from the backend service's outbound IP ranges for its Render region.
 
